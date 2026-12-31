@@ -1,0 +1,38 @@
+name: Phenom
+options:
+  deploymentTarget:
+    iOS: "18.4"
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.19
+targets:
+  Phenom:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: web
+        type: folder
+        buildPhase: resources
+      - path: Novara-iPhone.zip
+        optional: true
+        buildPhase: resources
+    dependencies:
+      - package: ZIPFoundation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feware.phenom.novara
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "2.1"
+        CURRENT_PROJECT_VERSION: 1
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: PHENOM
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight

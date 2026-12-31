@@ -1,0 +1,12 @@
+workflows:
+  phenom:
+    name: PHENOM iPhone
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      node: 22
+    scripts:
+      - name: Build iOS
+        script: bash build.sh
+    artifacts:
+      - PHENOM-unsigned.ipa

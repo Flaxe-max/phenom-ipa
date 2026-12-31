@@ -1,0 +1,10 @@
+node_modules/
+*.zip
+*.mp4
+*.mp3
+*.ipa
+build/
+Payload/
+Generated/
+*.xcodeproj/
+web/*.js

@@ -1,0 +1,5 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>PHENOM</title><link rel="stylesheet" href="style.css"><body style="margin:0;background:#000;color:white;overflow:hidden"><div id="ui"></div><script>
+window.send=m=>window.chrome?.webview?.postMessage(m)
+window.onerror=(m,f,l,c,e)=>{send('ERROR '+m+' '+e?.stack);document.body.insertAdjacentText('afterbegin',String(m))}
+onunhandledrejection=e=>window.onerror(e.reason,null,0,0,e.reason)
+</script><script src="prologue.js"></script></body></html>
