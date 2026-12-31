@@ -7,6 +7,7 @@ wind.gain.value=.0001;let air=noise(1100,0,.35,wind)
 export function pulse(hz,time,amp=.1,end=hz){const a=ctx.createOscillator(),v=ctx.createGain(),s=ctx.currentTime;a.frequency.value=hz;a.frequency.exponentialRampToValueAtTime(end,s+time);a.connect(v).connect(out);v.gain.value=amp;v.gain.exponentialRampToValueAtTime(.0001,s+time);a.start();a.stop(s+time)}
 export function fx(n,a=.45){
 if(n==='knock'){[0,245,930].forEach((ms,i)=>setTimeout(()=>{noise(310,.22,.62);pulse(112-i*4,i===2?.42:.16,.39,61);setTimeout(()=>noise(260,.24,.1),81)},ms));return}
+if(n==='brake'){noise(3400,1.46,.28);pulse(890,.84,.043,250);pulse(1350,.83,.032,395);return}
 if(n==='shot'){noise(7600,.23,1);noise(650,.86,1.45);pulse(170,.36,.9,40);return}
 if(n==='break'){noise(650,3,2);pulse(94,3,.8,26);return}
 let e=new Audio('assets/sfx/'+n+'.ogg');if(n.startsWith('footstep'))e.playbackRate=.94+Math.random()*.12;e.volume=a*level;e.play().catch(()=>{});effects=effects.filter(x=>!x.ended);effects.push(e)}
@@ -36,9 +37,10 @@ siren.frequency.value=620+170*Math.sin(t*3.8)
 gain.gain.setTargetAtTime(stage===2||stage===3?.007:0*(1+Math.sin(t*.39)),now,.5)
 }
 export function wake(){ctx.resume()}
-let takes={},recording=null
+let takes={},recording=null,emotive=new Set()
 export async function voiceFiles(){
 try{let items=await (await fetch('Audio/Voices.json',{cache:'no-store'})).json()
+for(let row of items)if(row.role==='Emotional')emotive.add(row.line)
 for(let row of items)if(row.file&&/^[A-Za-z0-9_/-]+\.(wav|ogg|mp3)$/i.test(row.file))takes[row.line]=row.file
 }catch{send('No local voice catalogue')}}
 export function speak(line){
@@ -51,8 +53,8 @@ if(!line)return
 let [name,words]=line.split('|');if(!words)return
 let u=new SpeechSynthesisUtterance(words);u.lang='tr-TR'
 let voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('tr'))
-u.voice=voices.find(v=>name==='Lena'?/Emel|Filiz|Female/.test(v.name):/Tolga|Male/.test(v.name))||voices[0]||null
-u.pitch=name==='Lena'?1.28:name==='Delga'?.86:name==='N–07'?.64:1
-u.rate=name==='N–07'?.65:name==='Yayın'?1:.92;u.volume=level
+u.voice=voices.find(v=>name.startsWith('Lena')?/Emel|Filiz|Female/.test(v.name):/Tolga|Male/.test(v.name))||voices[0]||null
+u.pitch=emotive.has(line)?1.19:name.startsWith('Lena')?1.28:name==='Delga'?.86:name==='N–07'?.64:1
+u.rate=emotive.has(line)?(/[!?]/.test(words)?1.05:.84):name==='N–07'?.65:name==='Yayın'?1:.92;u.volume=level
 if(location.search.includes('test')){u.volume=0;u.onend=()=>send('TTS END '+name);u.onerror=e=>send('TTS ERROR '+e.error)};speechSynthesis.speak(u)}
 speechSynthesis.getVoices()

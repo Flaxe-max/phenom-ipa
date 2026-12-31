@@ -52,12 +52,37 @@ for(let i=0;i<19;i++){
 let o=group(g,5.42+(i%9)*.076,.36+.337*Math.floor(i/9),-4.84)
 box(o,books[(i*7)%6],0,.119,0,.067,.239+.035*Math.sin(i),.188)
 box(o,butter,0,.165,.096,.049,.013,.004)}
+// Follow each upstairs shelf when it moves in the editor.
+for(let unit of Object.values(h.ids).filter(o=>o.userData.entity?.mesh?.includes('wooden_bookshelf_worn')&&wp(o).y>2)){
+ let shelf=group(g);unit.matrixWorld.decompose(shelf.position,shelf.quaternion,shelf.scale)
+ for(let row of [0,1,2,3,4]){
+ let floor=.059+row*.331,dir=row%2?1:-1
+ for(let j=0;j<6+(row*3)%8;j++){
+ let high=.195+.073*(.5+.5*Math.sin(j*12.7+row*3)),x=dir*(.58-j*.07),tome=group(shelf,x,floor,.12)
+ let col=books[(j+row*2+(j%3===2?1:0))%6]
+ box(tome,col,0,high/2,0,.063,high,.222,.003)
+ box(tome,paper,0,high,.004,.051,.002,.199,.001)
+ for(let y of [.036,high-.053])box(tome,butter,0,y,.113,.043,.008,.005,.001)
+ }
+ if(row!==3){box(shelf,row%2?emerald:oak,-dir*.398,floor+.083,.039,.376,.166,.356)
+ box(shelf,charcoal,-dir*.398,floor+.17,.039,.386,.019,.366)
+ box(shelf,paper,-dir*.398,floor+.092,.221,.128,.049,.008)}
+ }}
+let board=group(g);board.position.copy(wp(m.drawer)).add(V(.353,1.818,0));board.rotation.y=-pi/2
+box(board,oak,0,0,0,1.03,.654,.039)
+box(board,mat(0x936138),0,0,.019,.99,.61,.016)
+for(let j=0;j<8;j++){
+let card=group(board,((j%4)-1.5)*.213,(j>3?-.122:.126)+Math.sin(5*j)*.026,.038)
+card.rotation.z=Math.sin(j*2)*.18
+box(card,paper,0,0,0,.172,.205,.006)
+box(card,books[(j+4)%6],0,.01,.005,.152,.145,.003)
+ball(card,red,0,.092,.014,.011)}
 let [plant,vase]=await Promise.all(['calathea_orbifolia_01','ceramic_vase_01'].map(k=>bank.ph(k)))
 function decor(o,x,y,z,height){
 let r=o.clone(true),bounds=new T.Box3().setFromObject(r),s=height/bounds.getSize(V()).y
 r.scale.multiplyScalar(s);r.position.set(x,y-bounds.min.y*s,z);p.add(r)}
 decor(plant,1.93,0,-3.48,1.24);decor(plant,-5.89,0,3.96,1.26);decor(vase,-3.44,.806,.69,.226)
-decor(vase,2.94,4.05,-4.86,.286);decor(plant,-6.02,.93,-4.94,.43)
+decor(vase,2.94,4.05,-4.86,.286)
 for(let i=0;i<13;i++){let d=i*.89,h=.19+.16*(i%3)/3,x=-3.44+Math.sin(d)*.094,z=.69+Math.cos(d)*.091
 let stem=pin(g,emerald,(x-3.44)/2,1.008+h/2,(z+.69)/2,.002,h+.024);stem.rotation.z=-Math.sin(d)*.41;stem.rotation.x=Math.cos(d)*.4
 ball(g,i%3?paper:butter,x,1.01+h,z,.026)}

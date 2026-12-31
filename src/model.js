@@ -21,7 +21,12 @@ let shade=new T.Mesh(new T.PlaneGeometry(1.12,.69),new T.MeshBasicMaterial({map:
 shade.rotation.x=-pi/2;shade.position.y=.023;root.add(shade)
 root.add(model);model.traverse(o=>{if(o.isBone){bones[o.name]=o;poses.push([o,o.quaternion.clone(),o.position.clone()])}})
 const actions={}
-for(let c of a.animations)actions[c.name]=mixr.clipAction(c)
+for(let c of a.animations){
+if(c.name==='Run_jog_forwards'&&!small){
+c=c.clone();let tr=c.tracks.find(o=>o.name==='Hips.position')
+if(tr){let z=tr.values,n=z.length-3
+for(let d of [0,2]){let drift=z[n+d]-z[d];for(let i=0;i<=n;i+=3)z[i+d]-=drift*i/n}}}
+actions[c.name]=mixr.clipAction(c)}
 const wrist=group(root),back=group(root),hand=group(root),belt=group(root)
 const b=n=>bones[n]
 function turn(name,axis,angle){
@@ -32,15 +37,15 @@ o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis.clone().applyQ
 const X=V(1),Z=V(0,0,1),Y=V(0,1)
 function update(t,dt,move=0,pose='',low=false,sit=0){
 for(let [o,q,p] of poses){o.quaternion.copy(q);o.position.copy(p)}
-let active=move?(move>1.85?(small?'Running':'Run'):(small?'Walking':'Walk')):small?'Walking':pose==='talk'?'Idle_talking':'Idle_relaxed'
+let active=move?(move>1.85?(small?'Running':actions.Run_jog_forwards?'Run_jog_forwards':'Run'):(small?'Walking':'Walk')):small?'Walking':pose==='talk'?'Idle_talking':'Idle_relaxed'
 let next=actions[active];if(last!==next){last?.fadeOut(.23);next.reset().fadeIn(last?.23:0).play();last=next}
-next.timeScale=move?move/(move>1.85?3.2:small?1.5:1.6):small?0:.78
+next.timeScale=move?clamp(move/(move>1.85?3.04:small?1.5:1.6),.55,1.3):small?0:.78
 if(small&&!move)next.time=.019
 mixr.update(dt);for(let [o,q,p] of poses){q.copy(o.quaternion);p.copy(o.position)}
 blend=mix(blend,low?1:0,1-Math.exp(-dt*12))
 let h=b('Hips')
 if(small&&!move){turn('LeftArm',X,-.09);turn('RightArm',X,.11)}
-turn('Spine',X,blend*.46+.017*Math.sin(t*2.2))
+turn('Spine',X,Math.min(.105,move*.033)+blend*.46+.017*Math.sin(t*2.2))
 turn('Head',Y,.075*Math.sin(t*1.25))
 turn('Head',X,(pose==='offer'||pose==='take'?.42:.04)+.04*Math.cos(t*2))
 for(let side of ['Left','Right']){

@@ -25,14 +25,18 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.feware.phenom.novara
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "2.1"
-        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "2.2"
+        CURRENT_PROJECT_VERSION: 2
     info:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: PHENOM
         UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+
+

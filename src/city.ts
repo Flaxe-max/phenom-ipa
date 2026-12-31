@@ -220,15 +220,12 @@ export async function buildCity(assets: AssetBank, ruin = false): Promise<CityDi
 
   const roadMat = new T.MeshStandardMaterial({color: ruin?0xa5a6a2:0x827f78,
     map: asphaltPbr.map,
-    normalMap: asphaltPbr.normalMap,
     normalScale: new T.Vector2(0.42, 0.42),
-    roughnessMap: asphaltPbr.roughnessMap,
     roughness: ruin ? 0.78 : 0.36,
     metalness: ruin ? 0.04 : 0.12,
   })
   const sideMat = new T.MeshStandardMaterial({
     map: pavePbr.map,
-    normalMap: pavePbr.normalMap,
     normalScale: new T.Vector2(0.45, 0.45),
     roughness: 0.82,
   })
@@ -282,14 +279,10 @@ export async function buildCity(assets: AssetBank, ruin = false): Promise<CityDi
     new T.MeshStandardMaterial({ map: makeFacadeTex(ruin, '#2a333e'), roughness: 0.85 }),
     new T.MeshStandardMaterial({
       map: makeFacadeTex(ruin, '#3c312b'),
-      normalMap: brickPbr.normalMap,
-      roughnessMap: brickPbr.roughnessMap,
       roughness: 0.85,
     }),
     new T.MeshStandardMaterial({
       map: makeFacadeTex(ruin, '#383d44'),
-      normalMap: brickPbr2.normalMap,
-      roughnessMap: brickPbr2.roughnessMap,
       roughness: 0.85,
     }),
   ]
@@ -492,7 +485,6 @@ export async function buildCity(assets: AssetBank, ruin = false): Promise<CityDi
   // Elevated concrete highway bridge spanning overhead (using asphalt aggregate rather than polka-dot concrete)
   const deckMat = new T.MeshStandardMaterial({
     map: asphaltPbr.map,
-    normalMap: asphaltPbr.normalMap,
     normalScale: new T.Vector2(0.5, 0.5),
     color: '#6e7276',
     roughness: 0.92,

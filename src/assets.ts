@@ -10,17 +10,32 @@ export interface PBRSet {
   aoMap?: T.Texture
 }
 
+const sizes = new WeakSet<T.Texture>()
+function compact(t:T.Texture) {
+  if(sizes.has(t))return
+  sizes.add(t)
+  const im=t.image
+  if(!im || !im.width || !im.height || im.data)return
+  const ratio=768/Math.max(im.width,im.height)
+  if(ratio>=1)return
+  const out=document.createElement('canvas')
+  out.width=Math.max(1,Math.round(im.width*ratio))
+  out.height=Math.max(1,Math.round(im.height*ratio))
+  const ctx=out.getContext('2d')
+  if(ctx){ctx.drawImage(im,0,0,out.width,out.height);t.image=out;t.needsUpdate=true}
+}
 export class AssetBank {
   private gltfLoader = new GLTFLoader()
   private texLoader = new THREE.TextureLoaderFallback()
   private rgbeLoader = new HDRLoader()
+  private pending = new Map<string,Promise<GLTF>>()
   private gltfs = new Map<string, GLTF>()
   private hdris = new Map<string, T.Texture>()
   private pbrs = new Map<string, PBRSet>()
   private maxAniso = 4
 
   constructor(private pmrem: T.PMREMGenerator, maxAniso: number) {
-    this.maxAniso = Math.min(8, maxAniso)
+    this.maxAniso = 1
   }
 
   async hdr(name: string): Promise<T.Texture> {
@@ -41,7 +56,7 @@ export class AssetBank {
           t.wrapS = t.wrapT = T.RepeatWrapping
           t.repeat.set(rx, ry)
           t.anisotropy = this.maxAniso
-          resolve(t)
+          compact(t);resolve(t)
         },
         undefined,
         () => resolve(undefined),
@@ -53,25 +68,16 @@ export class AssetBank {
     const key = `${id}:${rx}:${ry}`
     if (this.pbrs.has(key)) return this.pbrs.get(key)!
     const base = `/assets/tex/${id}`
-    const [map, normalMap, roughnessMap, aoMap] = await Promise.all([
-      this.loadTex(`${base}/diff.jpg`, true, rx, ry),
-      this.loadTex(`${base}/nor.jpg`, false, rx, ry),
-      this.loadTex(`${base}/rough.jpg`, false, rx, ry),
-      this.loadTex(`${base}/ao.jpg`, false, rx, ry),
-    ])
-    const set: PBRSet = {
-      ...(map ? { map } : {}),
-      ...(normalMap ? { normalMap } : {}),
-      ...(roughnessMap ? { roughnessMap } : {}),
-      ...(aoMap ? { aoMap } : {}),
-    }
+    const map = await this.loadTex(base + "/diff.jpg", true, rx, ry)
+    const set: PBRSet = map ? { map } : {}
     this.pbrs.set(key, set)
     return set
   }
 
   async glb(url: string): Promise<GLTF> {
     if (this.gltfs.has(url)) return this.gltfs.get(url)!
-    const g = await this.gltfLoader.loadAsync(url)
+    if(!this.pending.has(url))this.pending.set(url,this.gltfLoader.loadAsync(url))
+    const g=await this.pending.get(url)!
     g.scene.traverse((o) => {
       if (o instanceof T.Mesh) {
         o.castShadow = true
@@ -80,6 +86,7 @@ export class AssetBank {
         const mats = Array.isArray(o.material) ? o.material : [o.material]
         for (const m of mats) {
           if (m instanceof T.MeshStandardMaterial) {
+            for(const t of [m.map,m.normalMap,m.roughnessMap,m.metalnessMap,m.aoMap,m.emissiveMap])if(t)compact(t)
             if (m.map) m.map.anisotropy = this.maxAniso
             if (m.normalMap) m.normalMap.anisotropy = this.maxAniso
           }

@@ -34,8 +34,8 @@ return {scene:p,frame(t,dt,k,e,q,L,D,B,pack,pose,view){
 let u=(a,b)=>clamp((e-a)/(b-a),0,1),run=e<15||e>=23&&e<31
 let z=8-11.2*u(0,15)-10.5*u(23,31)-1.34*u(39,46)
 let end=e>=59,through=u(44,49),f=wp(m.unit)
-pose(D,p,V(.42,0,z-.24-2.19*through),e>=48?0:pi,run?3.3:0)
-pose(L,p,V(-.34,end?.2:0,z+.12),pi,run?3.1:0,'',0,end?pi/2:0)
+pose(D,p,V(.42,0,z-.24-2.19*through),e>=48?0:pi,run?2.54:0)
+pose(L,p,V(-.34,end?.2:0,z+.12),pi,run?2.48:0,'',0,end?pi/2:0)
 if(e<46){
 let mid=V(.043,1.021+.032*Math.sin(t*9),z-.018)
 D.reach('Left',mid.clone().add(V(.009,.077,.02)))

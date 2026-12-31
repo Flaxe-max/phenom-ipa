@@ -3,7 +3,7 @@ import * as T from 'three'
 import {load,bank,cam,renderer,resize,V,clamp,mix,pi,test,snap} from './init'
 import {actor,wp,group,box,mat,pin,ball} from './model'
 import {avenue} from './avenue'
-import {mixSound,fx,wake,pulse,speak,theme} from './audio'
+import {mixSound,fx,wake,pulse,speak,theme,voiceFiles} from './audio'
 const $=id=>document.getElementById(id),put=(id,v='')=>{if($(id).innerHTML!==v)$(id).innerHTML=v}
 $('ui').innerHTML=['veil','black','bars','info','hud','tip','title','aim','act','meter','sub','fade','panel','loading'].map(k=>'<div id="'+k+'"></div>').join('')
 $('aim').hidden=true
@@ -392,6 +392,7 @@ mixSound(time,s.stage,speed,cfg.vol,cfg.music,paused&&active!=='menu')
 if(!paused||active==='menu'||test!==null)render()
 }
 async function boot(){
+await voiceFiles()
 let man=await get('manifest.json')
 sc=await Promise.all(man.scenes.map(n=>get('Scenes/Prologue_'+n+'.fwscene')))
 for(let k of man.clips)clips[k]=await get('Cinematics/Prologue_'+k+'.fwcinematic')
@@ -416,17 +417,17 @@ opt();wake();stage(0);dt=.016
 let gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext)send('GPU '+gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 put('loading','NOVARA　 /　 IŞIKLAR')
 await new Promise(r=>setTimeout(r,70))
-await renderer.compileAsync(H.scene,cam)
+if(!ios)await renderer.compileAsync(H.scene,cam)
 road.light(road.at(.04));after.light(after.at(.05))
 put('loading','NOVARA　 /　 GEÇİT')
-await Promise.all([renderer.compileAsync(road.scene,cam),renderer.compileAsync(after.scene,cam)])
+if(!ios)await Promise.all([renderer.compileAsync(road.scene,cam),renderer.compileAsync(after.scene,cam)])
 send('WARM')
 if(location.pathname.endsWith('/later.html')){
 let record=JSON.parse(localStorage.getItem(key)||'null')
 if(record?.stage>=4&&!record.done)resume()
 else {s={...initState(),stage:4,bag:true,gun:true,brace:'D'};stage(4);save();cut('TimeTransition',()=>{mode('walk');save()})}
 }else cut('Opening',menu)
-put('loading')
+put('loading');send('READY')
 if(test==='Bridge'){
 for(let i=0;i<10;i++)tick(.79)
 await snap('YearsLater');send('PASS later '+s.stage);send('exit');return}

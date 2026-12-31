@@ -1,5 +1,11 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>PHENOM</title><link rel="stylesheet" href="style.css"><body style="margin:0;background:#000;color:white;overflow:hidden"><div id="ui"></div><script>
-window.send=m=>window.chrome?.webview?.postMessage(m)
-window.onerror=(m,f,l,c,e)=>{send('ERROR '+m+' '+e?.stack);document.body.insertAdjacentText('afterbegin',String(m))}
-onunhandledrejection=e=>window.onerror(e.reason,null,0,0,e.reason)
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>PHENOM</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pass.css">
+<body style="background:#070b0d;color:white;margin:0;overflow:hidden"><div id="ui"></div>
+<script>
+window.send=m=>window.webkit.messageHandlers.novara.postMessage(String(m))
+window.onerror=(m,f,l,c,e)=>send('ERROR '+m+' '+(f||'').split('/').pop()+' '+l)
+window.onunhandledrejection=e=>send('ERROR '+(e.reason?.message||e.reason))
+document.addEventListener('webglcontextlost',()=>send('ERROR Grafik belleği tükendi. Oyunu yeniden açın.'),true)
+window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')send('ERROR Oyun kodu yüklenemedi.')},true)
+send('STEP Grafik sistemi başlatılıyor')
 </script><script src="prologue.js"></script></body></html>
