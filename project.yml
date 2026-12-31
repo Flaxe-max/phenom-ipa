@@ -25,12 +25,20 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.feware.phenom.novara
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "2.2"
-        CURRENT_PROJECT_VERSION: 2
+        MARKETING_VERSION: "2.3"
+        CURRENT_PROJECT_VERSION: 3
     info:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: PHENOM
+        CFBundleShortVersionString: "2.3"
+        CFBundleVersion: "3"
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Novara
+                UISceneDelegateClassName: Phenom.SceneDelegate
         UILaunchScreen: {}
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true

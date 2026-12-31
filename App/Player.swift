@@ -4,12 +4,22 @@ import AVKit
 import ZIPFoundation
 import UniformTypeIdentifiers
 
-@main final class Delegate: UIResponder, UIApplicationDelegate {
-    var window:UIWindow?
-    func application(_ app:UIApplication,didFinishLaunchingWithOptions options:[UIApplication.LaunchOptionsKey:Any]?=nil)->Bool {
-        let w=UIWindow(frame:UIScreen.main.bounds)
-        w.rootViewController=Player();window=w;w.makeKeyAndVisible()
-        return true
+@main final class Delegate: UIResponder, UIApplicationDelegate {}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: scene)
+        w.rootViewController = Player()
+        window = w
+        w.makeKeyAndVisible()
+    }
+    func sceneDidDisconnect(_ scene: UIScene) {
+        if let player = window?.rootViewController as? Player, player.isViewLoaded {
+            player.close("Paket hazır")
+        }
+        window = nil
     }
 }
 
@@ -73,7 +83,7 @@ final class Player:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,
         stack.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(stack)
         NSLayoutConstraint.activate([stack.centerXAnchor.constraint(equalTo:view.centerXAnchor),stack.centerYAnchor.constraint(equalTo:view.centerYAnchor),stack.widthAnchor.constraint(equalTo:view.safeAreaLayoutGuide.widthAnchor,multiplier:0.84)])
         let logo=UILabel();logo.text="P H E N O M";logo.font = .systemFont(ofSize:34,weight:.black);logo.textColor = .white
-        let sub=UILabel();sub.text="THE FALL OF NOVARA     /     iOS 2.2";sub.font = .monospacedSystemFont(ofSize:12,weight:.regular);sub.textColor = .lightGray
+        let sub=UILabel();sub.text="THE FALL OF NOVARA     /     iOS 2.3";sub.font = .monospacedSystemFont(ofSize:12,weight:.regular);sub.textColor = .lightGray
         status.numberOfLines=3;status.textAlignment = .center;status.textColor = .white;status.font = .systemFont(ofSize:15)
         play.configuration = .filled();play.tintColor=UIColor(red:0.24,green:0.37,blue:0.34,alpha:1)
         play.setTitle("Oyunu başlat",for:.normal);play.addTarget(self,action:#selector(run),for:.touchUpInside)
