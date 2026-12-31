@@ -30,7 +30,7 @@ final class Player: UIViewController, WKURLSchemeHandler, WKScriptMessageHandler
     select.autoresizingMask = [.flexibleWidth,.flexibleHeight]
     view.addSubview(select)
     let gesture = UILongPressGestureRecognizer(target:self,action:#selector(change(_:)))
-    gesture.minimumNumberOfTouches = 3; view.addGestureRecognizer(gesture)
+    gesture.numberOfTouchesRequired = 3; view.addGestureRecognizer(gesture)
     try? fm.createDirectory(at: base, withIntermediateDirectories: true)
     if fm.fileExists(atPath: folder.path){ run() }
     else if let url = Bundle.main.url(forResource:"Novara-iPhone",withExtension:"zip"){ unpack(url) }
